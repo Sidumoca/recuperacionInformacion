@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<informationNeeds>
+    <informationNeed>
+        <identifier>105-5</identifier>
+        <text><![CDATA[
+PREFIX zag:  <http://unizar.es/zaguan#>
+PREFIX text: <http://jena.apache.org/text#>
+
+SELECT ?doc (MAX(?score) AS ?finalScore)
+WHERE {
+    ?doc a zag:Documento .
+
+    OPTIONAL { (?doc ?s1) text:query (zag:titulo '(caciquismo OR dictadura OR "represión política" OR "represion politica")') }
+    OPTIONAL { (?doc ?s2) text:query (zag:descripcion '(caciquismo OR dictadura OR "represión política" OR "represion politica")') }
+    OPTIONAL {
+        ?doc zag:tieneMateria ?mat1 .
+        (?mat1 ?s3) text:query (zag:nombreMateria '(caciquismo OR dictadura OR "represión política" OR "represion politica")')
+    }
+
+    BIND(COALESCE(?s1, 0) * 3.0 + COALESCE(?s2, 0) * 1.2 + COALESCE(?s3, 0) * 2.5 AS ?topicScore)
+    FILTER(?topicScore > 0)
+
+    # Preferencias geográficas (Huesca > España) y temporales (siglo XX) sin descartar si faltan
+    OPTIONAL { (?doc ?s_huesca) text:query (zag:titulo 'Huesca') }
+    OPTIONAL { (?doc ?s_esp) text:query (zag:descripcion '(Huesca OR España OR Espana)') }
+    OPTIONAL {
+        ?doc zag:tieneMateria ?mat2 .
+        (?mat2 ?s_mat_extra) text:query (zag:nombreMateria '(Huesca OR España OR Espana OR "siglo XX" OR "siglo 20")')
+    }
+
+    BIND(?topicScore + COALESCE(?s_huesca, 0) * 2.5 + COALESCE(?s_esp, 0) * 1.0 + COALESCE(?s_mat_extra, 0) * 2.0 AS ?score)
+}
+GROUP BY ?doc
+ORDER BY DESC(?finalScore)
+LIMIT 160
+        ]]></text>
+    </informationNeed>
+
+    <informationNeed>
+        <identifier>106-4</identifier>
+        <text><![CDATA[
+PREFIX zag:  <http://unizar.es/zaguan#>
+PREFIX text: <http://jena.apache.org/text#>
+
+SELECT ?doc (MAX(?score) AS ?finalScore)
+WHERE {
+    ?doc a zag:Documento .
+
+    OPTIONAL { (?doc ?s1) text:query (zag:titulo '(biomédica OR biomedica OR neurodegenerativas OR neurodegenerativa OR alzheimer OR parkinson)') }
+    OPTIONAL { (?doc ?s2) text:query (zag:descripcion '(biomédica OR biomedica OR diagnóstico OR diagnostico OR neurodegenerativas OR neurodegenerativa OR alzheimer OR parkinson)') }
+    OPTIONAL {
+        ?doc zag:tieneMateria ?mat .
+        (?mat ?s3) text:query (zag:nombreMateria '(biomédica OR biomedica OR neurodegenerativas OR alzheimer OR parkinson)')
+    }
+
+    BIND(COALESCE(?s1, 0) * 3.0 + COALESCE(?s2, 0) * 1.2 + COALESCE(?s3, 0) * 2.5 AS ?topicScore)
+    FILTER(?topicScore > 0)
+
+    # Preferencia por Departamento de Ingeniería como boost, no como filtro obligatorio
+    OPTIONAL {
+        ?doc zag:publicadoPor ?ent .
+        (?ent ?s_ent) text:query (zag:nombreEntidad '(ingeniería OR ingenieria)')
+    }
+
+    BIND(?topicScore + COALESCE(?s_ent, 0) * 2.0 AS ?score)
+}
+GROUP BY ?doc
+ORDER BY DESC(?finalScore)
+LIMIT 160
+        ]]></text>
+    </informationNeed>
+
+    <informationNeed>
+        <identifier>107-2</identifier>
+        <text><![CDATA[
+PREFIX zag:  <http://unizar.es/zaguan#>
+PREFIX text: <http://jena.apache.org/text#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?doc (MAX(?score) AS ?finalScore)
+WHERE {
+    ?doc a zag:Documento ;
+         zag:fecha ?fecha .
+    FILTER(?fecha >= "2008"^^xsd:gYear && ?fecha <= "2019"^^xsd:gYear)
+
+    OPTIONAL { (?doc ?s1) text:query (zag:titulo '(economía OR economia OR económica OR economica OR crisis OR "partidos políticos" OR "partidos politicos")') }
+    OPTIONAL { (?doc ?s2) text:query (zag:descripcion '(economía OR economia OR económica OR economica OR crisis OR gobierno OR "partidos políticos" OR "partidos politicos" OR social)') }
+    OPTIONAL {
+        ?doc zag:tieneMateria ?mat .
+        (?mat ?s3) text:query (zag:nombreMateria '(economía OR economia OR crisis OR política OR politica OR España OR Espana)')
+    }
+
+    BIND(COALESCE(?s1, 0) * 3.0 + COALESCE(?s2, 0) * 1.2 + COALESCE(?s3, 0) * 2.5 AS ?topicScore)
+    FILTER(?topicScore > 0)
+
+    OPTIONAL { (?doc ?s_esp) text:query (zag:descripcion '(España OR Espana OR 2008 OR 2019)') }
+    BIND(?topicScore + COALESCE(?s_esp, 0) * 1.5 AS ?score)
+}
+GROUP BY ?doc
+ORDER BY DESC(?finalScore)
+LIMIT 160
+        ]]></text>
+    </informationNeed>
+
+    <informationNeed>
+        <identifier>109-2</identifier>
+        <text><![CDATA[
+PREFIX zag:  <http://unizar.es/zaguan#>
+PREFIX text: <http://jena.apache.org/text#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?doc (MAX(?score) AS ?finalScore)
+WHERE {
+    ?doc a zag:Documento ;
+         zag:fecha ?fecha .
+    FILTER(?fecha >= "2010"^^xsd:gYear && ?fecha <= "2018"^^xsd:gYear)
+
+    OPTIONAL { (?doc ?s1) text:query (zag:titulo '(bioinformática OR bioinformatica OR "biología computacional" OR "biologia computacional" OR bioinformatics OR "computational biology" OR filogenética OR filogenetica OR phylogenetics)') }
+    OPTIONAL { (?doc ?s2) text:query (zag:descripcion '(bioinformática OR bioinformatica OR "biología computacional" OR "biologia computacional" OR bioinformatics OR "computational biology" OR filogenética OR filogenetica OR phylogenetics)') }
+    OPTIONAL {
+        ?doc zag:tieneMateria ?mat .
+        (?mat ?s3) text:query (zag:nombreMateria '(bioinformática OR bioinformatica OR "biología computacional" OR bioinformatics OR filogenética OR filogenetica OR phylogenetics)')
+    }
+
+    BIND(COALESCE(?s1, 0) * 3.0 + COALESCE(?s2, 0) * 1.2 + COALESCE(?s3, 0) * 2.5 AS ?score)
+    FILTER(?score > 0)
+}
+GROUP BY ?doc
+ORDER BY DESC(?finalScore)
+LIMIT 160
+        ]]></text>
+    </informationNeed>
+
+    <informationNeed>
+        <identifier>208-1</identifier>
+        <text><![CDATA[
+PREFIX zag:  <http://unizar.es/zaguan#>
+PREFIX text: <http://jena.apache.org/text#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?doc (MAX(?score) AS ?finalScore)
+WHERE {
+    ?doc a zag:TAZ-TFG ;
+         zag:fecha ?fecha ;
+         zag:idioma ?lang ;
+         zag:tieneAutor|zag:tieneDirector ?pers .
+
+    FILTER(?fecha >= "2016"^^xsd:gYear)
+    FILTER(REGEX(STR(?lang), "^(es|spa)$", "i"))
+
+    (?pers ?s_pers) text:query (zag:nombrePersona 'Javier') .
+
+    OPTIONAL { (?doc ?s1) text:query (zag:titulo '(informática OR informatica OR "computer science")') }
+    OPTIONAL { (?doc ?s2) text:query (zag:descripcion '(informática OR informatica OR "computer science")') }
+    OPTIONAL {
+        ?doc zag:tieneMateria ?mat .
+        (?mat ?s3) text:query (zag:nombreMateria '(informática OR informatica OR "computer science")')
+    }
+
+    BIND(COALESCE(?s1, 0) * 3.0 + COALESCE(?s2, 0) * 1.2 + COALESCE(?s3, 0) * 2.5 AS ?topicScore)
+    FILTER(?topicScore > 0)
+
+    BIND(?topicScore + ?s_pers * 2.0 AS ?score)
+}
+GROUP BY ?doc
+ORDER BY DESC(?finalScore)
+LIMIT 160
+        ]]></text>
+    </informationNeed>
+</informationNeeds>

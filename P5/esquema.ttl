@@ -2,7 +2,7 @@
 @prefix rdfs: <http://w3.org> .
 @prefix owl:  <http://w3.org> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
-@prefix zag:  <http://unizar.es> .
+@prefix zag:  <http://unizar.es/zaguan#> .
 
 # Declaración de la ontología
 <http://unizar.es> a owl:Ontology ;
@@ -128,4 +128,4 @@ zag:nombreEntidad a owl:DatatypeProperty ;
     rdfs:domain zag:EntidadPublicadora ;
     rdfs:range xsd:string ;
     rdfs:label "nombre de la entidad publicadora"@es ;
-    rdfs:comment "Almacena la cadena exacta del XML para EntidadPublicadora."@es . EntidadPublicadora, etc."@es .
+    rdfs:comment "Almacena la cadena exacta del XML para EntidadPublicadora."@es .
